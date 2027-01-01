@@ -5,6 +5,13 @@ Game Jam
 
 Run across Moonlit Roofs, ride the lifts at Jade Falls and clear the crumbling ledges of Ember Keep. Defeat the guard at each exit gate. The fourth stage is a two-phase duel with the Oni King at Eclipse Shrine.
 
+## Downloads
+
+- [Windows 10 or 11, 64-bit](https://github.com/vansinnes/Game-for-Asmongold/raw/refs/heads/main/Downloads/GoGoNinjaBlast-Windows.zip) — Extract the ZIP and open `GoGoNinjaBlast.exe`. The executable is unsigned.
+- [Offline browser edition](https://github.com/vansinnes/Game-for-Asmongold/raw/refs/heads/main/Downloads/GoGoNinjaBlast-Browser.zip) — Extract the ZIP and open `index.html` in your desktop browser.
+
+Both editions use the same C++ gameplay as the Unreal project. Neither download requires Unreal Engine.
+
 ## Play in Unreal Engine 5.5
 
 1. Extract the project and install Unreal Engine 5.5 with its C++ development toolchain. On Windows use Visual Studio 2022 with Game development with C++ and the Windows SDK.
@@ -14,7 +21,7 @@ Run across Moonlit Roofs, ride the lifts at Jade Falls and clear the crumbling l
 
 ## Play in a browser
 
-Open Web/index.html in a desktop browser. This standalone WebAssembly build uses the same C++ gameplay, graphics commands, sprites and sounds as the Unreal project. It needs no server or network connection.
+Open the extracted `index.html` from the browser download or build `Web/index.html` using `Web/build.sh`. This standalone WebAssembly build uses the same C++ gameplay, graphics commands, sprites and sounds as the Unreal project. It needs no server or network connection.
 
 | Input | Action |
 | --- | --- |
