@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>GoGo Ninja Blast!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;background:#03051a;display:grid;place-items:center;overflow:hidden}
+canvas{display:block;width:min(100vw,177.77778dvh);height:auto;touch-action:none;user-select:none}
+</style></head>
+<body><canvas width="1920" height="1080" aria-label="GoGo Ninja Blast! Press Enter to play or H for controls."></canvas>
+<script>
+const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const c=document.querySelector('canvas'),ctx=c.getContext('2d',{alpha:false});
+ctx.imageSmoothingEnabled=false;
+const png=s=>{let i=new Image();i.src='data:image/png;base64,'+s;return i};
+const tiles=[png('@Sprites.png@'),png('@Title.png@'),png('@Worlds.png@')];
+const tints=new Map();
+function tint(color){
+ if(color===16777215)return tiles[0];
+ if(tints.has(color))return tints.get(color);
+ let tmp=document.createElement('canvas');tmp.width=2048;tmp.height=360;
+ const g=tmp.getContext('2d');
+ g.drawImage(tiles[0],0,0);g.globalCompositeOperation="multiply";
+ g.fillStyle='#'+color.toString(16).padStart(6,'0');g.fillRect(0,0,2048,360);
+ g.globalCompositeOperation="destination-in";g.drawImage(tiles[0],0,0);
+ tints.set(color,tmp);return tmp;
+}
+const pcm=[new Int16Array(bytes('@Chase.pcm@').buffer),new Int16Array(bytes('@Effects.pcm@').buffer)];
+let ac,bgm,master,fx=[],started=false;
+function buffer(arr){
+ const b=ac.createBuffer(1,arr.length,32000);
+ let values=b.getChannelData(0);
+ for(let i=0;i<arr.length;i++)values[i]=arr[i]/32768;
+ return b;
+}
+function unlock(){
+ if(!window.AudioContext)return;
+ if(!ac){
+  ac=new AudioContext();master=ac.createGain();master.connect(ac.destination);
+  let vol=ac.createGain();vol.gain.value=.38;vol.connect(master);
+  bgm=ac.createBufferSource();bgm.buffer=buffer(pcm[0]);bgm.loop=true;bgm.connect(vol);
+  for(let i=0;i<12;i++)fx.push(buffer(pcm[1].subarray(16000*i,16000*(i+1))));
+ }
+ if(ac.state==='suspended')ac.resume();
+}
+function play(flags,mode){
+ if(!ac)return;
+ master.gain.value=flags&65536?0:1;
+ if(!started&&mode===2){bgm.start();started=true}
+ for(let i=0;i<12;i++)if(flags&(1<<i)){
+  let s=ac.createBufferSource();s.buffer=fx[i];s.connect(master);s.start();
+ }
+}
+const bindings={KeyA:1,ArrowLeft:1,KeyD:2,ArrowRight:2,Space:4,KeyW:4,ArrowUp:2052,
+ ShiftLeft:16,ShiftRight:16,Enter:32,Escape:64,KeyP:64,KeyM:128,KeyH:256,KeyR:512,KeyF:1024,ArrowDown:4096};
+let keys=0,taps=0,mx=320,my=180,game,last=0;
+function move(e){
+ let box=c.getBoundingClientRect();
+ mx=(e.clientX-box.x)*640/box.width;my=(e.clientY-box.y)*360/box.height;
+}
+window.addEventListener('keydown',e=>{
+ let b=bindings[e.code];if(!b)return;e.preventDefault();if(e.repeat)return;
+ unlock();keys|=b;taps|=b;
+});
+window.addEventListener('keyup',e=>keys&=~bindings[e.code]);
+c.addEventListener('pointermove',move);
+c.addEventListener('pointerdown',e=>{move(e);unlock();if(!e.button){keys|=8;taps|=8}});
+window.addEventListener('pointerup',e=>{if(!e.button)keys&=~8});
+c.oncontextmenu=e=>e.preventDefault();
+window.addEventListener('blur',()=>{keys=taps=0;if(game?.mode()===2)taps=64;ac?.suspend()});
+window.addEventListener('focus',()=>ac?.resume());
+function step(now){
+ let n=game.tick((now-last)/1000,keys,taps,mx,my),base=game.commands();
+ taps=0;last=now;
+ c.style.cursor=game.mode()===2?'none':'default';
+ if(game.expand()){
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else document.documentElement.requestFullscreen?.().catch(()=>{});
+ }
+ play(game.audioFlags(),game.mode());
+ let f=new Float32Array(game.memory.buffer,base,n*12),v=new Int32Array(f.buffer,base,n*12);
+ for(let i=0;i<n*12;i+=12){
+  let x=f[i],y=f[i+1],w=Math.abs(f[i+2]),h=f[i+3],a=f[i+4],color=v[i+10],sheet=v[i+11];
+  ctx.globalAlpha=f[i+5];
+  ctx.setTransform(3,0,0,3,0,0);
+  if(!sheet&&!v[i+6]&&!v[i+7]){
+   ctx.fillStyle='#'+color.toString(16).padStart(6,'0');
+   if(a){ctx.translate(x+w/2,y+h/2);ctx.rotate(a);x=-w/2;y=-h/2}
+   ctx.fillRect(x,y,w,h);continue;
+  }
+  ctx.translate(Math.round(3*(x+w*.5))/3,Math.round(3*(y+h*.5))/3);
+  if(a)ctx.rotate(a);
+  if(f[i+2]<0)ctx.scale(-1,1);
+  ctx.drawImage(sheet?tiles[sheet]:tint(color),v[i+6],v[i+7],v[i+8],v[i+9],-w/2,-h/2,w,h);
+ }
+ requestAnimationFrame(step);
+}
+(async()=>{
+ const mod=await WebAssembly.instantiate(bytes('@blast.wasm@'),{env:{atan2f:Math.atan2,sinf:Math.sin,cosf:Math.cos}});
+ game=mod.instance.exports;game.__wasm_call_ctors();
+ await Promise.all(tiles.map(i=>i.decode()));
+ requestAnimationFrame(step);
+})();
+</script></body></html>

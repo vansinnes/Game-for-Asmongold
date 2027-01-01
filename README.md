@@ -1,2 +1,39 @@
 # Game-for-Asmongold
 Game Jam
+
+# GoGo Ninja Blast!
+
+Run across Moonlit Roofs, ride the lifts at Jade Falls and clear the crumbling ledges of Ember Keep. Defeat the guard at each exit gate. The fourth stage is a two-phase duel with the Oni King at Eclipse Shrine.
+
+## Play in Unreal Engine 5.5
+
+1. Extract the project and install Unreal Engine 5.5 with its C++ development toolchain. On Windows use Visual Studio 2022 with Game development with C++ and the Windows SDK.
+2. Generate project files from GoGoNinjaBlast.uproject, then build GoGoNinjaBlastEditor in Development Editor for your platform.
+3. Open GoGoNinjaBlast.uproject and select Play in Standalone Game. The project uses the engine Entry map. BlastMode creates the game through an Unreal HUD, so no additional map setup is needed.
+4. For a packaged game, use Unreal's Platforms menu. Keep the Arcade directory in the project's additional non-asset directories to package.
+
+## Play in a browser
+
+Open Web/index.html in a desktop browser. This standalone WebAssembly build uses the same C++ gameplay, graphics commands, sprites and sounds as the Unreal project. It needs no server or network connection.
+
+| Input | Action |
+| --- | --- |
+| A / D or horizontal arrows | Move |
+| Space or W | Jump, release early for a short jump, press again in the air |
+| Mouse | Aim in any direction |
+| Left click | Strike, hold for a chain of slashes |
+| Shift | Dash in the direction of movement or facing |
+| P or Escape | Pause or resume. Use P in the editor |
+| H | Controls |
+| M / F | Sound / fullscreen |
+| Enter | Select, retry or continue |
+
+Cut projectiles with the blade. Aim down and slash a foe in midair to bounce and regain an air jump. On the widest gaps, double jump and dash near the second apex. Blue lanterns restore your health and mark checkpoints for the current run. Collect eight gems for a heart or bonus points at full health.
+
+## Project layout
+
+- Source/GoGoNinjaBlast/BlastMode.cpp integrates Unreal input, rendering and audio.
+- Run.h contains the fixed-step simulation, stage layouts, enemy patterns and combat. Paint.h builds the sprite commands.
+- Content/Arcade holds the runtime PNG and mono 32 kHz signed 16-bit PCM resources.
+- Tools/art.py and Tools/effects.py regenerate the sprite sheet and short effects with Pillow and NumPy. The illustrated title, scenery and original music are bundled.
+- Web/build.sh rebuilds the offline edition using Zig 0.13 and Python 3. Set ZIG to the Zig executable if it is outside PATH.
