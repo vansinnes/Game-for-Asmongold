@@ -37,3 +37,9 @@ Cut projectiles with the blade. Aim down and slash a foe in midair to bounce and
 - Content/Arcade holds the runtime PNG and mono 32 kHz signed 16-bit PCM resources.
 - Tools/art.py and Tools/effects.py regenerate the sprite sheet and short effects with Pillow and NumPy. The illustrated title, scenery and original music are bundled.
 - Web/build.sh rebuilds the offline edition using Zig 0.13 and Python 3. Set ZIG to the Zig executable if it is outside PATH.
+
+## Standalone Windows edition
+
+On 64-bit Windows 10 or 11, double-click GoGoNinjaBlast.exe. The executable contains its artwork, music and sound effects. It requires no installation or Unreal Editor. Press F for borderless fullscreen, P to pause and Alt+F4 to exit.
+
+This edition runs the shared C++ simulation and sprite commands through Windows/Native.cpp with Direct3D 9, Windows Imaging Component and waveOut. It is built independently of Unreal. To cross-compile from Linux with Zig 0.13 on PATH, run Windows/build.sh. The output is Binaries/Win64/GoGoNinjaBlast.exe. Set ZIG to the absolute path of the Zig executable if needed.
